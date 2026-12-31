@@ -111,8 +111,8 @@ button{cursor:pointer}
 </div></div>
 
 <div class="sheet" id="guide"><div class="in">
-  <h2>Notas e Agenda da Apple</h2>
-  <p>O iPhone não deixa um app da web mexer no Notas e no Calendário, então o Jarvis usa 4 Atalhos da Siri que você cria uma vez no app <b>Atalhos</b>. Os nomes precisam ser exatamente estes.</p>
+  <h2>Notas, Agenda e WhatsApp</h2>
+  <p>O iPhone não deixa um app da web mexer no Notas, no Calendário e no WhatsApp, então o Jarvis usa 5 Atalhos da Siri que você cria uma vez no app <b>Atalhos</b>. Os nomes precisam ser exatamente estes.</p>
   <p>As notas são as do app <b>Notas</b> da Apple, o que já vem no iPhone. Ao adicionar uma ação, digite <b>Notas</b> na busca de ações para ver as ações dele (os nomes podem variar um pouco conforme a versão do iOS).</p>
   <h4>1. Jarvis Criar Nota</h4>
   <ol>
@@ -146,8 +146,20 @@ button{cursor:pointer}
     <li><b>Texto</b> com: título, Data de Início e Local de cada evento (use "Repetir com Cada" se quiser uma linha por evento).</li>
     <li><b>Copiar para Área de Transferência</b>, volte ao Jarvis e toque em <b>Colar resultado</b>.</li>
   </ol>
-  <h4>WhatsApp</h4>
-  <p>Não precisa de atalho. O Jarvis prepara a mensagem, você toca em <b>Abrir no WhatsApp</b>, escolhe o contato e toca em enviar. Ler mensagens do WhatsApp não é possível em nenhum app do iPhone; para isso, ligue <b>Ajustes → Notificações → Anunciar Notificações</b> e a Siri lê as mensagens novas nos AirPods.</p>
+  <h4>5. Jarvis WhatsApp (enviar só com a voz)</h4>
+  <p>O Jarvis lê para quem vai e a mensagem, pergunta "posso enviar?" e, quando você diz <b>sim</b>, este atalho envia sozinho. Se ele não ouvir um sim claro, nada é enviado.</p>
+  <ol>
+    <li>Novo atalho <code>Jarvis WhatsApp</code>, recebendo <b>Texto</b> (chega como o nome do contato na 1ª linha e a mensagem embaixo).</li>
+    <li><b>Dividir Texto</b> da Entrada por <b>Nova Linha</b>.</li>
+    <li><b>Obter Item da Lista</b> → <b>Primeiro item</b> (o contato).</li>
+    <li><b>Buscar Contatos</b> onde <b>Nome</b> contém esse item; limite <b>1</b>.</li>
+    <li>Volte à lista dividida: <b>Obter Itens da Lista</b> → <b>Itens no Intervalo</b> de 2 até o último; depois <b>Combinar Texto</b> com <b>Nova Linha</b> (a mensagem).</li>
+    <li><b>Enviar Mensagem</b> → escolha o app <b>WhatsApp</b>, mensagem = o texto combinado, destinatário = <b>Contatos</b> encontrados.</li>
+    <li>Toque na setinha da ação e <b>desligue "Mostrar ao Executar"</b>. É isso que faz enviar sem precisar tocar.</li>
+    <li>Rode uma vez à mão e, quando o iPhone perguntar, toque em <b>Sempre Permitir</b>.</li>
+  </ol>
+  <small>Diga ao Jarvis o nome do contato como está salvo na agenda (ex.: "manda pro João Silva"). Ele guarda na memória quem é o seu primo, e depois basta dizer "manda pro meu primo".</small>
+  <p>Ler mensagens do WhatsApp não é possível em nenhum app do iPhone. Para isso, ligue <b>Ajustes → Notificações → Anunciar Notificações</b> e a Siri lê as mensagens novas nos AirPods.</p>
   <div class="btns"><button class="btn pri" id="close2">Entendi</button></div>
 </div></div>
 

@@ -80,6 +80,43 @@ function showCard(c) {
   }
   $("cards").prepend(el);
   while ($("cards").children.length > 3) $("cards").lastElementChild.remove();
+  if (c.auto) autoRun(el, c.url);
+}
+
+const plain = (s) => " " + s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim() + " ";
+
+// The user's latest words, and what Jarvis said just before them.
+function lastExchange() {
+  let i = transcript.length - 1, user = userLine.trim();
+  if (!user) { while (i >= 0 && transcript[i].w !== "u") i--; user = i >= 0 ? transcript[i].t : ""; i--; }
+  while (i >= 0 && transcript[i].w !== "j") i--;
+  return { user, jarvis: i >= 0 ? transcript[i].t : "" };
+}
+
+// A short, clear spoken yes, right after Jarvis asked whether to send.
+// The first request ("manda pro meu primo...") never counts as the yes.
+function heardYes() {
+  const { user, jarvis } = lastExchange();
+  const u = plain(user), j = plain(jarvis);
+  if (!/ (envi|mand)/.test(j)) return false;                 // Jarvis did not ask about sending
+  if (u.trim().split(" ").length > 6) return false;          // a yes is short
+  if (/ (nao|espera|cancela|para|pera|muda|troca) /.test(u)) return false;
+  return / (sim|pode|manda|envia|enviar|confirmo|confirma|isso|ok|beleza|claro|vai|positivo|bora|certo) /.test(u);
+}
+
+// Runs the Shortcut once Jarvis has finished saying "enviando" (at most ~5 s).
+function autoRun(el, url) {
+  const pre = el.querySelector("pre");
+  pre.textContent += "\n\nEnviando pelo atalho…";
+  const t0 = performance.now();
+  const tick = () => {
+    const waited = performance.now() - t0;
+    if (waited < 700 || (audio.speaking && waited < 5000)) return setTimeout(tick, 200);
+    location.href = url;
+    // if iOS did not open Shortcuts, the button is still there to tap
+    setTimeout(() => { if (!document.hidden) pre.textContent = pre.textContent.replace("Enviando pelo atalho…", "Se não abriu sozinho, toque em Enviar agora."); else setTimeout(() => el.remove(), 1500); }, 2500);
+  };
+  setTimeout(tick, 200);
 }
 
 function turnIntoPaste(el, kind) {
@@ -162,8 +199,15 @@ function wire(s) {
     renderLog();
   };
   s.onInterrupted = () => audio.stopPlayback();
-  s.onToolCall = ({ id, name, args }) => {
-    const { result, card } = handleTool(name, args, memory);
+  s.onToolCall = async ({ id, name, args }) => {
+    let { result, card } = handleTool(name, args, memory);
+    // the transcript of the user's "sim" can arrive just after the call
+    if (card?.auto === "voz" && !userLine.trim()) await new Promise((r) => setTimeout(r, 800));
+    if (card?.auto === "voz" && !heardYes()) {
+      // the model called it without a clear spoken yes: never send on its own
+      card = null;
+      result = "NÃO ENVIADO: o usuário ainda não disse sim. Leia para quem vai e a mensagem, pergunte \"posso enviar?\" e só chame de novo depois da resposta dele.";
+    }
     s.sendToolResult(id, name, result);
     if (card) showCard(card);
   };

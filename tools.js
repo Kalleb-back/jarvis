@@ -1,15 +1,18 @@
 // tools.js — what the pocket JARVIS can do on the iPhone, and its personality.
 //
 // iPhone apps cannot reach Notes, Calendar or WhatsApp from a web page. So
-// every action becomes a card with one button: the user's tap opens a Siri
-// Shortcut (Notes, Calendar) or WhatsApp with the message ready. Nothing is
-// ever sent or saved without that tap.
+// every action becomes a card with one button that opens a Siri Shortcut.
+// Notes and Calendar wait for the user's tap. WhatsApp is sent by the
+// "Jarvis WhatsApp" Shortcut on its own, but only after the user said yes out
+// loud: app.js checks the user's last words itself and falls back to the tap
+// when it cannot hear a yes.
 
 export const SHORTCUTS = {
   nota: "Jarvis Criar Nota",
   lerNotas: "Jarvis Ler Notas",
   evento: "Jarvis Criar Evento",
   agenda: "Jarvis Ver Agenda",
+  whatsapp: "Jarvis WhatsApp",
 };
 
 const shortcutUrl = (name, text) =>
@@ -50,13 +53,14 @@ export const TOOL_DECLS = [
   {
     name: "enviar_whatsapp",
     description:
-      "Prepara uma mensagem de WhatsApp. Antes de chamar, leia a mensagem em voz alta para o usuário e espere ele confirmar. " +
-      "O usuário escolhe o contato e toca em enviar no próprio WhatsApp. Não é possível ler mensagens do WhatsApp.",
+      "Envia uma mensagem de WhatsApp pelo atalho do iPhone. ANTES de chamar: diga em voz alta para quem vai e a mensagem exata, " +
+      "pergunte se pode enviar e espere o usuário dizer sim. Só chame logo depois desse sim — nunca no mesmo turno em que você pergunta, " +
+      "nem quando o usuário só disse o nome do contato ou mudou o texto. " +
+      "Não é possível ler mensagens do WhatsApp.",
     parameters: { type: "OBJECT", properties: {
-      mensagem: { type: "STRING" },
-      para: { type: "STRING", description: "Nome do contato, só para mostrar na tela" },
-      telefone: { type: "STRING", description: "Número com DDI e DDD, só dígitos, se o usuário disser; senão vazio" } },
-      required: ["mensagem"] },
+      mensagem: { type: "STRING", description: "O texto exato que o usuário confirmou" },
+      para: { type: "STRING", description: "Nome do contato exatamente como está salvo nos Contatos do iPhone (ex.: João Silva), não o parentesco" } },
+      required: ["mensagem", "para"] },
   },
   {
     name: "salvar_memoria",
@@ -99,11 +103,13 @@ export function handleTool(name, args, memory) {
       };
     }
     case "enviar_whatsapp": {
-      const phone = String(args.telefone || "").replace(/\D/g, "");
-      const url = `https://wa.me/${phone}?text=${encodeURIComponent(args.mensagem)}`;
+      const para = String(args.para || "").trim();
+      const msg = String(args.mensagem || "").trim();
+      if (!para || !msg) return { result: "Faltou o contato ou a mensagem. Pergunte ao usuário." };
       return {
-        result: "Mensagem mostrada na tela. Só é enviada quando o usuário tocar em enviar no WhatsApp.",
-        card: { title: `WhatsApp${args.para ? " para " + args.para : ""}`, body: args.mensagem, button: "Abrir no WhatsApp", url },
+        result: "Enviando pelo atalho Jarvis WhatsApp. Diga só algo bem curto, como 'enviando'.",
+        card: { title: `WhatsApp para ${para}`, body: msg, button: "Enviar agora",
+                url: shortcutUrl(SHORTCUTS.whatsapp, `${para}\n${msg}`), auto: "voz" },
       };
     }
     case "salvar_memoria":
@@ -131,10 +137,11 @@ export function buildPrompt({ userName, memory, recent }) {
     "Nunca use emoji. Fale sempre em português do Brasil, a menos que o usuário fale claramente em outra língua.",
     "",
     "[O QUE VOCÊ PODE FAZER AQUI]",
-    "Criar e ler notas do app Notas, criar e consultar compromissos do Calendário, preparar mensagens de WhatsApp e guardar fatos na memória.",
-    "Notas, agenda e WhatsApp aparecem como um cartão na tela, e só acontecem quando o usuário toca no botão — avise isso de forma curta.",
+    "Criar e ler notas do app Notas, criar e consultar compromissos do Calendário, enviar mensagens de WhatsApp e guardar fatos na memória.",
+    "Notas e agenda aparecem como um cartão na tela e só acontecem quando o usuário toca no botão — avise isso de forma curta.",
+    "WhatsApp: diga para quem vai, leia a mensagem exata, pergunte \"posso enviar?\" e só envie depois de um sim claro. Se ele disser não ou mudar o texto, ajuste e pergunte de novo.",
+    "Se o usuário falar de alguém pelo parentesco (\"meu primo\") e você não souber o nome salvo nos Contatos, pergunte o nome e guarde na memória (ex.: \"o primo do usuário está salvo como João Silva\").",
     "Você NÃO consegue ler mensagens do WhatsApp, nem mexer no computador, nem em outros apps. Diga isso com franqueza se pedirem.",
-    "Antes de preparar um WhatsApp, leia a mensagem em voz alta e espere o usuário confirmar.",
     memory.length ? "\n[O QUE VOCÊ SABE SOBRE O USUÁRIO]\n" + memory.map((m) => "- " + m).join("\n") : "",
     recent ? "\n[CONVERSA RECENTE, PARA CONTINUAR DE ONDE PAROU]\n" + recent : "",
   ].join("\n");
