@@ -38,6 +38,7 @@ button{cursor:pointer}
 .card h3{margin:0 32px 4px 0;font-size:14px;color:var(--pri);font-weight:600}
 .card pre{margin:0 0 10px;white-space:pre-wrap;font:15px/1.4 inherit;font-family:inherit;max-height:30vh;overflow:auto}
 .card .go{display:block;text-align:center;text-decoration:none;background:var(--pri);color:#00141c;font-weight:600;border:0;border-radius:10px;padding:12px;min-height:44px;width:100%}
+.card .go.big{padding:22px 12px;font-size:20px;border-radius:14px;background:#25d366;color:#04230f;box-shadow:0 0 24px rgba(37,211,102,.35)}
 .card .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--dim);font-size:22px}
 .card textarea{width:100%;min-height:80px;margin:8px 0;background:#00101a;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px}
 #bar{display:flex;gap:8px;padding:8px 12px 10px;align-items:center}
@@ -146,8 +147,8 @@ button{cursor:pointer}
     <li><b>Texto</b> com: título, Data de Início e Local de cada evento (use "Repetir com Cada" se quiser uma linha por evento).</li>
     <li><b>Copiar para Área de Transferência</b>, volte ao Jarvis e toque em <b>Colar resultado</b>.</li>
   </ol>
-  <h4>5. Jarvis WhatsApp (enviar só com a voz)</h4>
-  <p>O Jarvis lê para quem vai e a mensagem, pergunta "posso enviar?" e, quando você diz <b>sim</b>, este atalho envia sozinho. Se ele não ouvir um sim claro, nada é enviado.</p>
+  <h4>5. Jarvis WhatsApp (sua voz + um toque)</h4>
+  <p>O Jarvis lê para quem vai e a mensagem e pergunta "posso enviar?". Quando você diz <b>sim</b>, aparece o botão verde <b>Enviar para…</b>: um toque e este atalho envia, sem escolher contato nem digitar nada. (O iPhone exige esse toque para um app da web abrir outro app.)</p>
   <ol>
     <li>Novo atalho <code>Jarvis WhatsApp</code>, recebendo <b>Texto</b> (chega como o nome do contato na 1ª linha e a mensagem embaixo).</li>
     <li><b>Dividir Texto</b> da Entrada por <b>Nova Linha</b>.</li>
@@ -155,7 +156,7 @@ button{cursor:pointer}
     <li><b>Buscar Contatos</b> onde <b>Nome</b> contém esse item; limite <b>1</b>.</li>
     <li>Outra <b>Obter Item da Lista</b> → <b>Último item</b> do Texto Dividido (a mensagem).</li>
     <li>Busque <b>WhatsApp</b> nas ações e adicione <b>Enviar Mensagem</b>: mensagem = esse último item, destinatário = <b>Contatos</b> encontrados.</li>
-    <li>Toque na setinha da ação e <b>desligue "Mostrar ao Executar"</b>. É isso que faz enviar sem precisar tocar.</li>
+    <li>Toque na setinha da ação e <b>desligue "Mostrar ao Executar"</b>. Assim o WhatsApp envia direto, sem pedir outro toque.</li>
     <li>Na primeira vez que o Jarvis enviar, o iPhone pergunta se pode: toque em <b>Sempre Permitir</b>.</li>
   </ol>
   <small>Diga ao Jarvis o nome do contato como está salvo na agenda (ex.: "manda pro João Silva"). Ele guarda na memória quem é o seu primo, e depois basta dizer "manda pro meu primo".</small>

@@ -1,11 +1,10 @@
 // tools.js — what the pocket JARVIS can do on the iPhone, and its personality.
 //
 // iPhone apps cannot reach Notes, Calendar or WhatsApp from a web page. So
-// every action becomes a card with one button that opens a Siri Shortcut.
-// Notes and Calendar wait for the user's tap. WhatsApp is sent by the
-// "Jarvis WhatsApp" Shortcut on its own, but only after the user said yes out
-// loud: app.js checks the user's last words itself and falls back to the tap
-// when it cannot hear a yes.
+// every action becomes a card with one button that opens a Siri Shortcut —
+// iOS lets a web app open another app only from a tap. WhatsApp: the user
+// says yes out loud (app.js checks it), then one tap on the big green button
+// runs the "Jarvis WhatsApp" Shortcut, which sends without asking again.
 
 export const SHORTCUTS = {
   nota: "Jarvis Criar Nota",
@@ -53,7 +52,7 @@ export const TOOL_DECLS = [
   {
     name: "enviar_whatsapp",
     description:
-      "Envia uma mensagem de WhatsApp pelo atalho do iPhone. ANTES de chamar: diga em voz alta para quem vai e a mensagem exata, " +
+      "Mostra o botão de envio de uma mensagem de WhatsApp (o usuário toca uma vez e o atalho envia). ANTES de chamar: diga em voz alta para quem vai e a mensagem exata, " +
       "pergunte se pode enviar e espere o usuário dizer sim. Só chame logo depois desse sim — nunca no mesmo turno em que você pergunta, " +
       "nem quando o usuário só disse o nome do contato ou mudou o texto. " +
       "Não é possível ler mensagens do WhatsApp.",
@@ -108,9 +107,9 @@ export function handleTool(name, args, memory) {
       const msg = String(args.mensagem || "").replace(/\s*\n+\s*/g, " ").trim();
       if (!para || !msg) return { result: "Faltou o contato ou a mensagem. Pergunte ao usuário." };
       return {
-        result: "Enviando pelo atalho Jarvis WhatsApp. Diga só algo bem curto, como 'enviando'.",
-        card: { title: `WhatsApp para ${para}`, body: msg, button: "Enviar agora",
-                url: shortcutUrl(SHORTCUTS.whatsapp, `${para}\n${msg}`), auto: "voz" },
+        result: "Botão verde de envio mostrado na tela. Diga só algo bem curto, como 'Pronto, é só tocar em enviar'.",
+        card: { title: `WhatsApp para ${para}`, body: msg, button: `Enviar para ${para.split(" ")[0]}`,
+                url: shortcutUrl(SHORTCUTS.whatsapp, `${para}\n${msg}`), big: true, voz: true },
       };
     }
     case "salvar_memoria":

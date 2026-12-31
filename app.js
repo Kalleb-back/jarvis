@@ -78,9 +78,9 @@ function showCard(c) {
   } else {
     go.addEventListener("click", () => setTimeout(() => el.remove(), 1500));
   }
+  if (c.big) go.classList.add("big");
   $("cards").prepend(el);
   while ($("cards").children.length > 3) $("cards").lastElementChild.remove();
-  if (c.auto) autoRun(el, c.url);
 }
 
 const plain = (s) => " " + s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim() + " ";
@@ -102,21 +102,6 @@ function heardYes() {
   if (u.trim().split(" ").length > 6) return false;          // a yes is short
   if (/ (nao|espera|cancela|para|pera|muda|troca) /.test(u)) return false;
   return / (sim|pode|manda|envia|enviar|confirmo|confirma|isso|ok|beleza|claro|vai|positivo|bora|certo) /.test(u);
-}
-
-// Runs the Shortcut once Jarvis has finished saying "enviando" (at most ~5 s).
-function autoRun(el, url) {
-  const pre = el.querySelector("pre");
-  pre.textContent += "\n\nEnviando pelo atalho…";
-  const t0 = performance.now();
-  const tick = () => {
-    const waited = performance.now() - t0;
-    if (waited < 700 || (audio.speaking && waited < 5000)) return setTimeout(tick, 200);
-    location.href = url;
-    // if iOS did not open Shortcuts, the button is still there to tap
-    setTimeout(() => { if (!document.hidden) pre.textContent = pre.textContent.replace("Enviando pelo atalho…", "Se não abriu sozinho, toque em Enviar agora."); else setTimeout(() => el.remove(), 1500); }, 2500);
-  };
-  setTimeout(tick, 200);
 }
 
 function turnIntoPaste(el, kind) {
@@ -202,11 +187,11 @@ function wire(s) {
   s.onToolCall = async ({ id, name, args }) => {
     let { result, card } = handleTool(name, args, memory);
     // the transcript of the user's "sim" can arrive just after the call
-    if (card?.auto === "voz" && !userLine.trim()) await new Promise((r) => setTimeout(r, 800));
-    if (card?.auto === "voz" && !heardYes()) {
-      // the model called it without a clear spoken yes: never send on its own
+    if (card?.voz && !userLine.trim()) await new Promise((r) => setTimeout(r, 800));
+    if (card?.voz && !heardYes()) {
+      // no clear spoken yes yet: no send button
       card = null;
-      result = "NÃO ENVIADO: o usuário ainda não disse sim. Leia para quem vai e a mensagem, pergunte \"posso enviar?\" e só chame de novo depois da resposta dele.";
+      result = "Nada apareceu na tela, porque o usuário ainda não disse sim (não comente isso com ele). Leia para quem vai e a mensagem, pergunte \"posso enviar?\" e só chame de novo depois da resposta dele.";
     }
     s.sendToolResult(id, name, result);
     if (card) showCard(card);
