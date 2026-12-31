@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Jarvis</title>
+<meta name="theme-color" content="#00060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jarvis">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#00060a;--panel:#04131c;--line:#0d3347;--pri:#00d4ff;--dim:#5ab8cc;--text:#d8f8ff;--acc:#ff6b00;--red:#ff3355}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#stage{position:relative;flex:1;min-height:0}
+#sphere{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#top{position:absolute;top:8px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+#conn{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px}
+#conn i{width:8px;height:8px;border-radius:50%;background:#345;display:inline-block}
+#conn.on i{background:#00ff88;box-shadow:0 0 8px #00ff88}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(4,19,28,.7);display:grid;place-items:center}
+.icon svg{width:22px;height:22px;stroke:var(--dim);fill:none;stroke-width:1.8}
+#status{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:14px;color:var(--dim);letter-spacing:.04em;pointer-events:none}
+#log{max-height:22vh;overflow-y:auto;padding:4px 16px 8px;font-size:15px;mask-image:linear-gradient(transparent,#000 30%)}
+#log p{margin:4px 0}
+#log .u{color:var(--dim)}
+#log .u::before{content:"Você: ";opacity:.7}
+#log .j{color:var(--text)}
+#cards{display:flex;flex-direction:column;gap:8px;padding:0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.card h3{margin:0 32px 4px 0;font-size:14px;color:var(--pri);font-weight:600}
+.card pre{margin:0 0 10px;white-space:pre-wrap;font:15px/1.4 inherit;font-family:inherit;max-height:30vh;overflow:auto}
+.card .go{display:block;text-align:center;text-decoration:none;background:var(--pri);color:#00141c;font-weight:600;border:0;border-radius:10px;padding:12px;min-height:44px;width:100%}
+.card .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--dim);font-size:22px}
+.card textarea{width:100%;min-height:80px;margin:8px 0;background:#00101a;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px}
+#bar{display:flex;gap:8px;padding:8px 12px 10px;align-items:center}
+#bar form{flex:1;display:flex;gap:8px}
+#txt{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-size:16px;outline:none}
+#txt:focus{border-color:var(--pri)}
+#mic.muted{border-color:var(--red)}
+#mic.muted svg{stroke:var(--red)}
+#wake{position:absolute;inset:0;display:grid;place-items:center;z-index:3;background:transparent;border:0}
+#wake span{margin-top:62vh;padding:14px 26px;border-radius:30px;border:1px solid var(--pri);color:var(--pri);background:rgba(0,6,10,.75);font-size:17px}
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);display:none}
+.sheet.open{display:block}
+.sheet .in{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:#020d14;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 12px;font-size:20px}
+.sheet h4{margin:18px 0 6px;color:var(--pri);font-size:15px}
+.sheet label{display:block;margin:12px 0 4px;color:var(--dim);font-size:14px}
+.sheet input[type=text],.sheet input[type=password],.sheet select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px}
+.sheet .row{display:flex;align-items:center;gap:10px;margin:14px 0}
+.sheet .row input{width:22px;height:22px}
+.sheet .btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.sheet .btn.pri{background:var(--pri);color:#00141c;border:0;font-weight:600}
+.sheet .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.sheet small{color:var(--dim);display:block;margin-top:4px}
+.sheet ol{padding-left:20px}.sheet li{margin:6px 0}
+.sheet code{background:var(--panel);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+#mem li{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#mem button{border:0;background:none;color:var(--red);min-width:44px;min-height:36px}
+#err{color:var(--red);font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="sphere" aria-label="Esfera do Jarvis — toque para falar ou interromper"></canvas>
+  <div id="top">
+    <div id="conn"><i></i><span>desligado</span></div>
+    <button class="icon" id="gear" aria-label="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div id="status">toque na esfera para acordar o Jarvis</div>
+  <button id="wake" aria-label="Acordar o Jarvis"><span>Toque para acordar o Jarvis</span></button>
+</div>
+<div id="log" aria-live="polite"></div>
+<div id="cards"></div>
+<div id="bar">
+  <button class="icon" id="mic" aria-label="Silenciar microfone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <form id="f"><input id="txt" type="text" placeholder="Ou digite aqui…" autocomplete="off" enterkeyhint="send"></form>
+</div>
+
+<div class="sheet" id="settings"><div class="in">
+  <h2>Configurações</h2>
+  <label for="key">Chave do Gemini</label>
+  <input id="key" type="password" autocomplete="off" placeholder="Cole aqui a sua chave">
+  <small>Fica guardada só neste iPhone e só é enviada ao Google. Crie uma em aistudio.google.com.</small>
+  <label for="uname">Como o Jarvis deve te chamar?</label>
+  <input id="uname" type="text" autocomplete="off" placeholder="Seu nome">
+  <label for="voice">Voz</label>
+  <select id="voice"><option>Charon</option><option>Fenrir</option><option>Puck</option><option>Orus</option><option>Kore</option><option>Aoede</option></select>
+  <div class="row"><input id="duplex" type="checkbox"><label for="duplex" style="margin:0">Estou de fone (posso interromper falando)</label></div>
+  <small>Desligado, o microfone fica mudo enquanto ele fala, para ele não ouvir a própria voz no alto-falante. Para interromper, toque na esfera.</small>
+  <h4>Memória</h4>
+  <ul id="mem"></ul>
+  <h4>Avançado</h4>
+  <label for="model">Modelo</label>
+  <input id="model" type="text" autocomplete="off">
+  <div class="btns">
+    <button class="btn pri" id="save">Salvar</button>
+    <button class="btn" id="help">Configurar Notas e Agenda</button>
+    <button class="btn" id="clear">Limpar conversa</button>
+    <button class="btn" id="close1">Fechar</button>
+  </div>
+  <div id="err"></div>
+</div></div>
+
+<div class="sheet" id="guide"><div class="in">
+  <h2>Notas e Agenda da Apple</h2>
+  <p>O iPhone não deixa um app da web mexer no Notas e no Calendário, então o Jarvis usa 4 Atalhos da Siri que você cria uma vez no app <b>Atalhos</b>. Os nomes precisam ser exatamente estes.</p>
+  <p>As notas são as do app <b>Notas</b> da Apple, o que já vem no iPhone. Ao adicionar uma ação, digite <b>Notas</b> na busca de ações para ver as ações dele (os nomes podem variar um pouco conforme a versão do iOS).</p>
+  <h4>1. Jarvis Criar Nota</h4>
+  <ol>
+    <li>Atalhos → <b>+</b> → nomeie <code>Jarvis Criar Nota</code>.</li>
+    <li>Toque no ⓘ / detalhes e ligue <b>Mostrar na Folha de Compartilhamento</b>; em "Recebe", deixe <b>Texto</b>.</li>
+    <li>Adicione a ação <b>Criar Nota</b> e, no corpo, escolha <b>Entrada do Atalho</b>.</li>
+  </ol>
+  <h4>2. Jarvis Ler Notas</h4>
+  <ol>
+    <li>Novo atalho <code>Jarvis Ler Notas</code>, recebendo <b>Texto</b>.</li>
+    <li><b>Buscar Notas</b>: filtro "Corpo contém" <b>Entrada do Atalho</b>; ordenar por <b>Data de Modificação</b>, mais recentes primeiro; limite <b>5</b>.</li>
+    <li><b>Combinar Texto</b> (as notas encontradas), separador <b>Nova Linha</b>.</li>
+    <li><b>Copiar para Área de Transferência</b>.</li>
+    <li>Volte ao Jarvis (toque em "◀ Jarvis" no canto) e toque em <b>Colar resultado</b>.</li>
+  </ol>
+  <h4>3. Jarvis Criar Evento</h4>
+  <ol>
+    <li>Novo atalho <code>Jarvis Criar Evento</code>, recebendo <b>Texto</b>.</li>
+    <li><b>Obter Dicionário de</b> <b>Entrada do Atalho</b>.</li>
+    <li><b>Obter Valor do Dicionário</b> para <code>titulo</code>, depois para <code>inicio</code>, <code>fim</code> e <code>local</code> (4 ações).</li>
+    <li><b>Adicionar Novo Evento</b>: Título = titulo, Início = inicio, Fim = fim, Local = local. Desligue "Mostrar Ao Executar" se não quiser confirmar.</li>
+  </ol>
+  <small>Se "fim" vier vazio, o Calendário usa 1 hora.</small>
+  <h4>4. Jarvis Ver Agenda</h4>
+  <ol>
+    <li>Novo atalho <code>Jarvis Ver Agenda</code>, recebendo <b>Texto</b> (chega como <code>2026-12-31|3</code>).</li>
+    <li><b>Dividir Texto</b> da Entrada por <b>Personalizado</b> <code>|</code>.</li>
+    <li><b>Obter Item da Lista</b> → Primeiro item (a data). <b>Obter Datas de</b> esse item.</li>
+    <li><b>Obter Item da Lista</b> → Último item (os dias). <b>Ajustar Data</b>: adicionar esse número de <b>dias</b> à data.</li>
+    <li><b>Buscar Eventos do Calendário</b>: Data de Início está entre a data e a data ajustada; ordenar por Data de Início.</li>
+    <li><b>Texto</b> com: título, Data de Início e Local de cada evento (use "Repetir com Cada" se quiser uma linha por evento).</li>
+    <li><b>Copiar para Área de Transferência</b>, volte ao Jarvis e toque em <b>Colar resultado</b>.</li>
+  </ol>
+  <h4>WhatsApp</h4>
+  <p>Não precisa de atalho. O Jarvis prepara a mensagem, você toca em <b>Abrir no WhatsApp</b>, escolhe o contato e toca em enviar. Ler mensagens do WhatsApp não é possível em nenhum app do iPhone; para isso, ligue <b>Ajustes → Notificações → Anunciar Notificações</b> e a Siri lê as mensagens novas nos AirPods.</p>
+  <div class="btns"><button class="btn pri" id="close2">Entendi</button></div>
+</div></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
