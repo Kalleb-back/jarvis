@@ -104,7 +104,8 @@ export function handleTool(name, args, memory) {
     }
     case "enviar_whatsapp": {
       const para = String(args.para || "").trim();
-      const msg = String(args.mensagem || "").trim();
+      // one line only: the Shortcut takes line 1 = contact, last line = message
+      const msg = String(args.mensagem || "").replace(/\s*\n+\s*/g, " ").trim();
       if (!para || !msg) return { result: "Faltou o contato ou a mensagem. Pergunte ao usuário." };
       return {
         result: "Enviando pelo atalho Jarvis WhatsApp. Diga só algo bem curto, como 'enviando'.",
